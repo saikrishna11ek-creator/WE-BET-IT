@@ -12,7 +12,7 @@ const io = new Server(server, {
   maxHttpBufferSize: 1e6
 });
 
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'ibetia-multiplayer' }));
 
 // MVP relay: the room creator's browser currently runs the existing game rules.
