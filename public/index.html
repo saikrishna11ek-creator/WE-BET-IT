@@ -30,10 +30,10 @@ button.blue{background:linear-gradient(110deg,#0ea5e9,#2563eb)}button.gold{backg
 <div class="actions"><button id="create">＋ Create Room</button><button id="join" class="blue">Join Room ↗</button></div>
 <label for="code">ROOM CODE TO JOIN</label><input id="code" maxlength="8" placeholder="Enter your friend's code">
 <div class="status" id="status">Connect to the server to create or join a room.</div></div>
-<div class="box"><h3>Play with Bots</h3><p style="color:#b5a8ce;line-height:1.5;font-size:13px">Choose a bot match while the online table is being connected to the new score-based game engine.</p>
+<div class="box"><h3>Play with Bots</h3><p style="color:#b5a8ce;line-height:1.5;font-size:13px">Launch the original I . BET . IA practice game with working bot opponents, card artwork, turns and battle results.</p>
 <label for="botCount">NUMBER OF BOT OPPONENTS</label><select id="botCount"><option value="1">1 Bot</option><option value="2" selected>2 Bots</option><option value="3">3 Bots</option><option value="4">4 Bots</option><option value="5">5 Bots</option></select>
-<button id="bots" class="gold" style="width:100%;margin-top:12px">Play with Bots</button>
-<div class="status" id="botStatus">Bot match setup is visible; card gameplay is not connected yet.</div></div>
+<button id="bots" class="gold" style="width:100%;margin-top:12px">Launch Bot Arena</button>
+<div class="status" id="botStatus">Choose 1–5 bots, then launch the practice arena.</div></div>
 </div>
 <div class="room" id="room">
 <div class="roomTop"><div><div style="font-size:10px;letter-spacing:2px;color:#c9b9e3">YOUR ROOM CODE</div><div class="code" id="roomCode">----</div></div><button class="blue" id="copy">Copy Code</button></div>
@@ -51,7 +51,7 @@ function draw(){const list=[...roster.values()];$("players").innerHTML=list.map(
 function connect(){if(typeof io!=="function"){setStatus("Multiplayer client failed to load. Refresh.");return false;}if(!socket){socket=io({transports:["websocket","polling"],reconnection:true});socket.on("connect",()=>setStatus("Connected to the multiplayer server."));socket.on("connect_error",()=>setStatus("Cannot reach the multiplayer server."));socket.on("room:error",m=>setStatus(m?.message||"Room error."));socket.on("room:players",a=>{roster=new Map((a||[]).map(p=>[p.id,p]));draw();});socket.on("join",m=>{if(m?.peer)roster.set(m.peer,{id:m.peer,name:m.data?.n||"Player"});draw();});socket.on("room:player-left",m=>{roster.delete(m.peer);draw();});socket.on("room:closed",m=>{roster.clear();$("room").style.display="none";$("setup").style.display="grid";setStatus(m?.message||"Host left; room closed.");});}return true;}
 function enter(create){const name=$("name").value.trim().slice(0,14)||"Player";const code=create?Math.random().toString(36).slice(2,6).toUpperCase():$("code").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");if(!code){setStatus("Enter a room code first.");return;}if(!connect())return;isHost=create;const go=()=>{currentRoom=code;roster.clear();socket.emit("room:join",{room:"ibetia-"+code,name,create});$("roomCode").textContent=code.toUpperCase();$("setup").style.display="none";$("room").style.display="block";$("start").disabled=true;$("startInfo").textContent="The multiplayer lobby is connected, but the actual score-based card game engine is not ready to start yet.";setStatus("Joining room…");};if(socket.connected)go();else socket.once("connect",go);}
 $("create").onclick=()=>enter(true);$("join").onclick=()=>enter(false);
-$("bots").onclick=()=>{$("botStatus").textContent="Selected "+$("botCount").value+" bot opponent(s). Bot gameplay is not available until the card-game engine is connected.";};
+$("bots").onclick=()=>{location.href="/practice.html";};
 $("roomBots").onchange=()=>{$("botInfo").textContent=$("roomBots").value+" bot(s) selected. They are not added to the room yet; bot support requires the game engine.";};
 $("start").onclick=()=>{ $("startInfo").textContent="A match has not started: the score-based game engine still needs to be integrated. The lobby connection alone cannot run card battles.";};
 $("copy").onclick=()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText($("roomCode").textContent).then(()=>setStatus("Room code copied."),()=>setStatus("Copy failed; select the code manually."));else setStatus("Select and copy the room code manually.");};
