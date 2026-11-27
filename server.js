@@ -38,13 +38,14 @@ io.on('connection', socket => {
 
     if (room.members.size >= 6) return socket.emit('room:error', { message: 'This room is full (maximum 6 players).' });
     if (socket.data.roomId && socket.data.roomId !== roomId) leaveRoom(socket);
+    const existingPlayers = [...room.members].map(id => ({ id, name: io.sockets.sockets.get(id)?.data.playerName || 'Player' }));
     room.members.add(socket.id);
     socket.data.roomId = roomId;
     socket.data.playerName = name;
     socket.join(roomId);
 
     // The joining browser learns its own socket id; existing members learn about the new player.
-    socket.emit('join', { peer: socket.id, sameTab: true, data: { n: name } });
+    socket.emit('room:players', [...existingPlayers, { id: socket.id, name }]);
     socket.to(roomId).emit('join', { peer: socket.id, sameTab: false, data: { n: name } });
   });
 
@@ -85,7 +86,7 @@ io.on('connection', socket => {
       }
       rooms.delete(roomId);
     } else {
-      io.to(room.hostId).emit('room:player-left', { peer: client.id });
+      io.to(roomId).emit('room:player-left', { peer: client.id });
       if (room.members.size === 0) rooms.delete(roomId);
     }
   }
