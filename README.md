@@ -1,28 +1,36 @@
-# I . BET . IA — Multiplayer starter
+# I . BET . IA — Online & Bot Arena
 
-This package connects the existing I . BET . IA HTML game to a standalone Node.js + Socket.IO room server. It removes the Claude-specific `claude.use("room")` dependency.
+The main game is served from `public/index.html`. It contains the original I . BET . IA interface and game engine, including local bot battles and room-code multiplayer. The Socket.IO server is in `server.js`.
 
-## Run on your Windows PC
+## Run locally (Windows)
 
-1. Install Node.js 18 or newer from https://nodejs.org/ (LTS).
-2. Extract this folder.
-3. Open PowerShell in this folder (the folder containing `package.json`).
-4. Run:
+1. Install Node.js 18 or newer.
+2. Open PowerShell in this project folder (the folder containing `package.json`).
+3. Run `npm install`, then `npm start`.
+4. Open `http://localhost:3000`.
+5. Create a room in one browser and join its code from another browser/device. For bot practice, choose **Play with bots** on the same home screen.
 
-   ```powershell
-   npm install
-   npm start
-   ```
+## Deploy for worldwide room-code play
 
-5. Open http://localhost:3000 in your browser.
-6. To test two players on the same PC, open a second browser/incognito window, open the same URL, create a room in one window and join its code in the other.
+Deploy the complete repository as a Node.js web service (not GitHub Pages) on Render or another host that supports persistent Node processes and WebSockets.
 
-## Put it online for worldwide play
+- Build command: `npm install`
+- Start command: `npm start`
+- Runtime: Node.js 18+
+- Use the service's public HTTPS URL as the game URL.
+- The game page and Socket.IO endpoint must be served by the same service/origin.
+- Do not deploy only the static `public` folder to GitHub Pages; GitHub Pages cannot run this Socket.IO server.
 
-Deploy this entire folder as a Node web service on a host that supports persistent Node.js processes and WebSockets (for example, Render, Railway, or another Node host). Set the start command to `npm start`. Use the public HTTPS URL for the game. Both the game page and Socket.IO server are served from the same service, so no separate client URL/configuration is needed.
+## Included
 
-## Important current limitation
+- One home screen for creating/joining online rooms and starting bot practice.
+- Room codes, player names and up to 6 connected players.
+- Original client-side game engine, card artwork, turn flow, bot difficulty levels, Soul Bet and Golden Bar mechanics already present in the supplied game file.
+- Socket.IO room relay for shared game state, player actions and private hand snapshots.
+- Health endpoint at `/health`.
 
-This is the first multiplayer networking integration, not a production-secure competitive backend. The room creator's browser still runs the existing game rules and publishes the shared state. The server manages rooms and relays actions, but it does **not** independently validate card choices, coin changes, Soul Bet results, Golden Bar results, or winners. A dishonest room host could manipulate a match. The host also needs to remain connected; if the host disconnects, the room closes. Do not use this version for paid games, prizes, or anything involving real money.
+## Important limitations
 
-A later production version should move the complete game engine into the Node server, persist room state, validate every action server-side, and support host-independent recovery/reconnection.
+This is a working first-stage online integration, not a cheat-proof competitive backend. The room host's browser runs the game rules and publishes shared state; the server relays messages but does not independently validate card choices, coins, Soul Bet, Golden Bar or winners. The host must remain connected; if the host disconnects, the room closes. Do not use this version for paid games, real-money play or prizes. A production-grade version would move the full game engine to the server, validate every action, and add persistent room recovery/reconnection.
+
+The original root `index.html` is kept separate and unchanged.
